@@ -1,6 +1,5 @@
 package me.perotin.staffcompass;
 
-import me.perotin.staffcompass.directory.Availability;
 import org.bukkit.entity.Player;
 import org.bukkit.metadata.MetadataValue;
 import org.junit.Test;
@@ -12,7 +11,7 @@ import static org.mockito.Mockito.*;
 public class RosterTest {
     private final Player viewer = mock(Player.class);
     private final Player mod = mock(Player.class);
-    private final Roster roster = new Roster(new Settings("hub", List.of(), false), () -> List.of(mod));
+    private final Roster roster = new Roster(new Settings("hub", List.of(), false, null), () -> List.of(mod));
 
     public RosterTest() {
         when(mod.getUniqueId()).thenReturn(UUID.randomUUID());
@@ -22,8 +21,18 @@ public class RosterTest {
         when(viewer.canSee(mod)).thenReturn(true);
     }
 
+    @Test public void aStaleMenuCannotMessageANowHiddenPlayer() {
+        when(viewer.getUniqueId()).thenReturn(UUID.randomUUID());
+        when(viewer.hasPermission("staffcompass.message")).thenReturn(true);
+        var target = roster.forViewer(viewer).named("Alex").orElseThrow();
+        assertTrue(roster.deliver(viewer, target, "help"));
+        when(viewer.canSee(mod)).thenReturn(false);
+        assertFalse(roster.deliver(viewer, target, "second"));
+        verify(mod, times(1)).sendMessage(anyString());
+    }
+
     @Test public void statusIsSessionScopedAndDutyFilteringIsImmediate() {
-        roster.settings(new Settings("hub", List.of(), true));
+        roster.settings(new Settings("hub", List.of(), true, null));
         assertTrue(roster.forViewer(viewer).entries().isEmpty());
         new StaffCommand(roster).onCommand(mod, null, "sl", new String[]{"status", "duty"});
         assertEquals(1, roster.forViewer(viewer).entries().size());

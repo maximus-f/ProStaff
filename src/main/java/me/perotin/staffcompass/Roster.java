@@ -18,6 +18,10 @@ public final class Roster {
         this.players = players;
     }
 
+    public Settings settings() {
+        return settings;
+    }
+
     public void settings(Settings settings) {
         this.settings = settings;
     }
@@ -38,6 +42,20 @@ public final class Roster {
             if (viewer.canSee(player)) describe(player).ifPresent(members::add);
         }
         return new Directory(members, List.of(), connected);
+    }
+
+    public boolean deliver(Player sender, Member target, String text) {
+        if (!sender.hasPermission("staffcompass.message") || sender.getUniqueId().equals(target.id())
+                || !target.status().acceptsMessages() || text.isBlank() || text.length() > 256) return false;
+        for (Player player : players.get()) {
+            if (player.getUniqueId().equals(target.id()) && sender.canSee(player)
+                    && describe(player).filter(target::equals).isPresent()) {
+                player.sendMessage("[Staff request] " + sender.getName() + " » " + text);
+                sender.sendMessage("Message sent to " + target.name() + ".");
+                return true;
+            }
+        }
+        return false;
     }
 
     private Optional<Member> describe(Player player) {

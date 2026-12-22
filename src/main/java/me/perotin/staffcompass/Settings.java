@@ -1,12 +1,13 @@
 package me.perotin.staffcompass;
 
 import me.perotin.staffcompass.directory.Rank;
+import me.perotin.staffcompass.menu.Layout;
 import org.bukkit.configuration.ConfigurationSection;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public record Settings(String server, List<Rank> ranks, boolean dutyOnly) {
+public record Settings(String server, List<Rank> ranks, boolean dutyOnly, Layout layout) {
     public static Settings read(ConfigurationSection config) {
         String server = config.getString("server", "local");
         if (!server.matches("[a-zA-Z0-9_.-]{1,48}")) {
@@ -24,6 +25,6 @@ public record Settings(String server, List<Rank> ranks, boolean dutyOnly) {
             }
             ranks.add(new Rank(rank.getString("permission"), rank.getString("label"), rank.getInt("priority")));
         }
-        return new Settings(server, List.copyOf(ranks), config.getBoolean("duty-only", false));
+        return new Settings(server, List.copyOf(ranks), config.getBoolean("duty-only", false), Layout.read(config));
     }
 }

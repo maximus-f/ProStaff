@@ -13,3 +13,23 @@ ranks:
     label: '&bModerator'
     permission: staffcompass.rank.mod
     priority: 20
+
+# Slots are zero-based. Reserve three distinct slots for the controls.
+menu:
+  title: '&8Staff Compass &7• {page}/{pages}'
+  rows: 3
+  slots: [9, 10, 11, 12, 13, 14, 15, 16, 17]
+  previous: 18
+  refresh: 22
+  next: 26
+  head: '{rank} &f{name}'
+  lore:
+    - '&7Server  &f{server}'
+    - '&7Status  &f{status}'
+    - ''
+    - '{contact}'
+    - '{join}'
+  empty: '&7Nobody is available. Try again later.'
+  back-label: '&bPrevious page'
+  refresh-label: '&eRefresh staff'
+  next-label: '&bNext page'

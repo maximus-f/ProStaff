@@ -27,3 +27,6 @@ permissions:
     default: op
   staffcompass.rank.mod:
     default: false
+  staffcompass.message:
+    description: Send messages to available staff
+    default: true
