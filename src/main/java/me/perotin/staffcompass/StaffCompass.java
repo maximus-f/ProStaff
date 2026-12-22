@@ -1,5 +1,6 @@
 package me.perotin.staffcompass;
 
+import me.perotin.staffcompass.menu.MenuListener;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -26,6 +27,7 @@ public final class StaffCompass extends JavaPlugin implements Listener {
         }
         roster = new Roster(settings, getServer()::getOnlinePlayers);
         getServer().getPluginManager().registerEvents(this, this);
+        getServer().getPluginManager().registerEvents(new MenuListener(this, roster), this);
         getCommand("staff").setExecutor(new StaffCommand(roster));
     }
 

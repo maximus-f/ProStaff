@@ -1,7 +1,7 @@
 package me.perotin.staffcompass;
 
 import me.perotin.staffcompass.directory.Availability;
-import org.bukkit.ChatColor;
+import me.perotin.staffcompass.menu.StaffMenu;
 import org.bukkit.command.*;
 import org.bukkit.entity.Player;
 
@@ -37,10 +37,10 @@ public final class StaffCommand implements TabExecutor {
             }
             return true;
         }
-        var directory = roster.forViewer(player);
-        if (directory.entries().isEmpty()) player.sendMessage("No staff are available right now.");
-        for (var member : directory.entries()) {
-            player.sendMessage(ChatColor.translateAlternateColorCodes('&', member.rank()) + " " + member.name());
+        if (args.length == 0) {
+            player.openInventory(new StaffMenu(player, roster, 0).getInventory());
+        } else {
+            player.sendMessage("/staff or " + HELP);
         }
         return true;
     }
