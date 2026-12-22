@@ -1,18 +1,29 @@
-name: ProStaff
+name: StaffCompass
+main: me.perotin.staffcompass.StaffCompass
 version: ${project.version}
+api-version: '1.19'
 author: Perotin
-main: me.perotin.prostaff.ProStaff
-description: The ultimate staff list
-api-version: 1.13
+description: Find available staff across your Minecraft network.
 commands:
-   confirmrank:
-      description: Used for creating a rank, not meant to be used by players!
-      usage: /confirmrank <name> <power> <color>
-   stafflistadmin:
-      description: Open's the admin menu
-      usage: /stafflistadmin
-      aliases: [sla, sladmin, stafflista]
-   prostaffreload:
-      description: Reload the config.yml
-      usage: /prostaffreload
-
+  staff:
+    description: Find visible staff or change your availability
+    aliases: [stafflist, sl]
+    permission: staffcompass.use
+    usage: /staff
+  staffcompass:
+    description: Inspect or reload the directory configuration
+    aliases: [sla, prostaffreload]
+    permission: staffcompass.admin
+    usage: /staffcompass [reload]
+permissions:
+  staffcompass.use:
+    default: true
+  staffcompass.listed:
+    description: Include this player in the directory
+    default: op
+  staffcompass.admin:
+    default: op
+  staffcompass.rank.admin:
+    default: op
+  staffcompass.rank.mod:
+    default: false
