@@ -12,7 +12,7 @@ public class WireTest {
     private final Snapshot snapshot = new Snapshot("hub", 100, List.of(member));
 
     @Test public void forwardedRosterAndDirectRequestRoundTrip() throws Exception {
-        for (Object packet : List.of(snapshot, new Wire.Request("hub", 101, id, "Sam", "Hi!"))) {
+        for (Wire.Packet packet : List.<Wire.Packet>of(snapshot, new Wire.Request("hub", 101, id, "Sam", "Hi!"))) {
             byte[] bytes = Wire.forward("games", Wire.encode(packet));
             var input = new DataInputStream(new ByteArrayInputStream(bytes));
             assertEquals("Forward", input.readUTF());

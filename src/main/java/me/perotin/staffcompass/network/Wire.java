@@ -12,9 +12,11 @@ public final class Wire {
 
     private Wire() {}
 
-    public record Request(String server, long sentAt, UUID recipient, String sender, String message) {}
+    sealed interface Packet permits Snapshot, Request {}
 
-    static byte[] encode(Object packet) throws IOException {
+    public record Request(String server, long sentAt, UUID recipient, String sender, String message) implements Packet {}
+
+    static byte[] encode(Packet packet) throws IOException {
         var bytes = new ByteArrayOutputStream();
         try (var out = new DataOutputStream(bytes)) {
             if (packet instanceof Snapshot snapshot) {
@@ -44,7 +46,7 @@ public final class Wire {
         return bytes.toByteArray();
     }
 
-    static Object decode(byte[] payload) throws IOException {
+    static Packet decode(byte[] payload) throws IOException {
         check(payload.length <= MAX_BYTES);
         try (var in = new DataInputStream(new ByteArrayInputStream(payload))) {
             int type = in.readUnsignedByte();
@@ -98,7 +100,7 @@ public final class Wire {
         return bytes.toByteArray();
     }
 
-    static Optional<Object> forwarded(byte[] bytes) throws IOException {
+    static Optional<Packet> forwarded(byte[] bytes) throws IOException {
         try (var in = new DataInputStream(new ByteArrayInputStream(bytes))) {
             if (!CHANNEL.equals(in.readUTF())) return Optional.empty();
             int length = in.readUnsignedShort();
