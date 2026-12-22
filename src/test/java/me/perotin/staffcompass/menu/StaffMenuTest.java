@@ -79,5 +79,8 @@ public class StaffMenuTest {
         assertEquals(members.get(9).getUniqueId(), b.target(9).orElseThrow());
         assertTrue(b.target(10).isEmpty());
         assertTrue(a.target(22).isEmpty());
+        a.close();
+        assertFalse(a.owns(first));
+        assertTrue(b.owns(second));
     }
 }

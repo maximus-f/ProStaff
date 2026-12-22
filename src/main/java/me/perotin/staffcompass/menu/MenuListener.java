@@ -13,13 +13,16 @@ import org.bukkit.plugin.Plugin;
 public final class MenuListener implements Listener {
     private final Plugin plugin;
     private final Roster roster;
-
     private final ProxyBridge bridge;
 
     public MenuListener(Plugin plugin, Roster roster, ProxyBridge bridge) {
         this.bridge = bridge;
         this.plugin = plugin;
         this.roster = roster;
+    }
+
+    @EventHandler public void close(InventoryCloseEvent event) {
+        if (event.getInventory().getHolder() instanceof StaffMenu menu) menu.close();
     }
 
     @EventHandler public void drag(InventoryDragEvent event) {
@@ -35,10 +38,10 @@ public final class MenuListener implements Listener {
         if (click != ClickType.LEFT && click != ClickType.RIGHT) return;
         int slot = event.getRawSlot();
         int page = menu.requestedPage(slot);
+        if (page < 0 && menu.target(slot).isEmpty()) return;
         // Bukkit requires opening or closing a view outside the click transaction.
         plugin.getServer().getScheduler().runTask(plugin, () -> {
-            if (!viewer.isOnline() || !viewer.hasPermission("staffcompass.use")
-                    || viewer.getOpenInventory().getTopInventory().getHolder() != menu) return;
+            if (!menu.owns(viewer) || !viewer.isOnline() || !viewer.hasPermission("staffcompass.use")) return;
             if (page >= 0) {
                 viewer.openInventory(new StaffMenu(viewer, roster, page).getInventory());
                 return;

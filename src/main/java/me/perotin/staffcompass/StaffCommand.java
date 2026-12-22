@@ -11,7 +11,6 @@ import java.util.*;
 public final class StaffCommand implements TabExecutor {
     private static final String HELP = "/staff status <online|duty|away|busy|hidden>";
     private final Roster roster;
-
     private final ProxyBridge bridge;
 
     public StaffCommand(Roster roster, ProxyBridge bridge) {
@@ -54,7 +53,7 @@ public final class StaffCommand implements TabExecutor {
         if (args.length == 0) {
             player.openInventory(new StaffMenu(player, roster, 0).getInventory());
         } else {
-            player.sendMessage("/staff or " + HELP);
+            player.sendMessage("/staff | /staff msg <name> <message> | " + HELP);
         }
         return true;
     }

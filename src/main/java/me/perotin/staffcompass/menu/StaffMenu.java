@@ -18,6 +18,7 @@ public final class StaffMenu implements InventoryHolder {
     private final boolean canMessage;
     private final boolean canJoin;
     private final String server;
+    private boolean closed;
 
     public StaffMenu(Player viewer, Roster roster, int requested) {
         this.viewer = viewer.getUniqueId();
@@ -44,8 +45,12 @@ public final class StaffMenu implements InventoryHolder {
         return inventory;
     }
 
+    public void close() {
+        closed = true;
+    }
+
     public boolean owns(Player player) {
-        return viewer.equals(player.getUniqueId());
+        return !closed && viewer.equals(player.getUniqueId());
     }
 
     public int requestedPage(int slot) {
