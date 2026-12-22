@@ -7,6 +7,7 @@ network:
 duty-only: false
 
 # The lowest matching priority wins. Listing and rank permissions are independent.
+# With LuckPerms you can replace a rank's permission with e.g. group: moderator
 ranks:
   admin:
     label: '&cAdmin'

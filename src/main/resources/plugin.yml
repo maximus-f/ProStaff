@@ -3,6 +3,7 @@ main: me.perotin.staffcompass.StaffCompass
 version: ${project.version}
 api-version: '1.19'
 author: Perotin
+softdepend: [LuckPerms, PlaceholderAPI, SuperVanish, PremiumVanish]
 description: Find available staff across your Minecraft network.
 commands:
   staff:

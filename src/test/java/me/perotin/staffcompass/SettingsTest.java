@@ -14,6 +14,12 @@ public class SettingsTest {
         assertFalse(settings.dutyOnly());
     }
 
+    @Test public void resolvesLuckPermsGroupNodesThroughThePermissionProvider() throws Exception {
+        var yaml = new YamlConfiguration();
+        yaml.loadFromString("menu: {slots: [9]}\nranks:\n  mod: {group: Helper, label: Mod, priority: 2}");
+        assertEquals("group.helper", Settings.read(yaml).ranks().get(0).permission());
+    }
+
     @Test(expected = IllegalArgumentException.class)
     public void rejectsIncompleteRank() throws Exception {
         var yaml = new YamlConfiguration();
