@@ -18,6 +18,10 @@ public final class Roster {
         this.players = players;
     }
 
+    public Settings settings() {
+        return settings;
+    }
+
     public void settings(Settings settings) {
         this.settings = settings;
     }
