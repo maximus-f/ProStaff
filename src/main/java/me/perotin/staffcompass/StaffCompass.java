@@ -1,0 +1,62 @@
+package me.perotin.staffcompass;
+
+import org.bukkit.command.Command;
+import org.bukkit.command.CommandSender;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.plugin.java.JavaPlugin;
+
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerQuitEvent;
+
+import java.io.File;
+
+public final class StaffCompass extends JavaPlugin implements Listener {
+    private Roster roster;
+    private Settings settings;
+
+    @Override public void onEnable() {
+        saveDefaultConfig();
+        try {
+            settings = readSettings();
+        } catch (Exception ex) {
+            getLogger().severe("Cannot read config.yml: " + ex.getMessage());
+            getServer().getPluginManager().disablePlugin(this);
+            return;
+        }
+        roster = new Roster(settings, getServer()::getOnlinePlayers);
+        getServer().getPluginManager().registerEvents(this, this);
+        getCommand("staff").setExecutor(new StaffCommand(roster));
+    }
+
+    @EventHandler public void onQuit(PlayerQuitEvent event) {
+        roster.forget(event.getPlayer().getUniqueId());
+    }
+
+    private Settings readSettings() throws Exception {
+        var config = new YamlConfiguration();
+        config.load(new File(getDataFolder(), "config.yml"));
+        return Settings.read(config);
+    }
+
+    @Override public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        if (command.getName().equals("staffcompass")) {
+            if (!sender.hasPermission("staffcompass.admin")) return true;
+            if (label.equalsIgnoreCase("prostaffreload") || (args.length == 1 && args[0].equalsIgnoreCase("reload"))) {
+                try {
+                    var next = readSettings();
+                    roster.settings(next);
+                    settings = next;
+                    sender.sendMessage("StaffCompass reloaded.");
+                } catch (Exception ex) {
+                    sender.sendMessage("Keeping the previous settings. " + ex.getMessage());
+                }
+            } else {
+                sender.sendMessage("StaffCompass • " + settings.server() + " • " + settings.ranks().size()
+                        + " rank rules. Grant staffcompass.listed to staff. Use /staffcompass reload to refresh.");
+            }
+            return true;
+        }
+        return true;
+    }
+}
