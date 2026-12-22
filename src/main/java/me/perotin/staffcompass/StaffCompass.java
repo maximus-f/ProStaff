@@ -1,5 +1,6 @@
 package me.perotin.staffcompass;
 
+import me.perotin.staffcompass.integration.StaffExpansion;
 import me.perotin.staffcompass.menu.MenuListener;
 import me.perotin.staffcompass.network.ProxyBridge;
 import org.bukkit.command.Command;
@@ -14,6 +15,7 @@ import org.bukkit.event.player.PlayerQuitEvent;
 import java.io.File;
 
 public final class StaffCompass extends JavaPlugin implements Listener {
+    private Runnable unregister = () -> {};
     private Roster roster;
     private Settings settings;
 
@@ -32,6 +34,17 @@ public final class StaffCompass extends JavaPlugin implements Listener {
         if (!settings.peers().isEmpty()) bridge.start();
         getServer().getPluginManager().registerEvents(new MenuListener(this, roster, bridge), this);
         getCommand("staff").setExecutor(new StaffCommand(roster, bridge));
+        if (getServer().getPluginManager().isPluginEnabled("PlaceholderAPI")) {
+            try {
+                unregister = StaffExpansion.install(roster, getDescription().getVersion());
+            } catch (LinkageError | RuntimeException error) {
+                getLogger().warning("PlaceholderAPI unavailable: " + error.getMessage());
+            }
+        }
+    }
+
+    @Override public void onDisable() {
+        unregister.run();
     }
 
     @EventHandler public void onQuit(PlayerQuitEvent event) {
