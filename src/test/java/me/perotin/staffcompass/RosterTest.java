@@ -21,6 +21,16 @@ public class RosterTest {
         when(viewer.canSee(mod)).thenReturn(true);
     }
 
+    @Test public void aStaleMenuCannotMessageANowHiddenPlayer() {
+        when(viewer.getUniqueId()).thenReturn(UUID.randomUUID());
+        when(viewer.hasPermission("staffcompass.message")).thenReturn(true);
+        var target = roster.forViewer(viewer).named("Alex").orElseThrow();
+        assertTrue(roster.deliver(viewer, target, "help"));
+        when(viewer.canSee(mod)).thenReturn(false);
+        assertFalse(roster.deliver(viewer, target, "second"));
+        verify(mod, times(1)).sendMessage(anyString());
+    }
+
     @Test public void statusIsSessionScopedAndDutyFilteringIsImmediate() {
         roster.settings(new Settings("hub", List.of(), true, null));
         assertTrue(roster.forViewer(viewer).entries().isEmpty());

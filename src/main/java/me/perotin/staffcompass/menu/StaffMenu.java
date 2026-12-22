@@ -15,9 +15,11 @@ public final class StaffMenu implements InventoryHolder {
     private final Page<Member> page;
     private final Layout layout;
     private final Inventory inventory;
+    private final boolean canMessage;
 
     public StaffMenu(Player viewer, Roster roster, int requested) {
         this.viewer = viewer.getUniqueId();
+        canMessage = viewer.hasPermission("staffcompass.message");
         layout = roster.settings().layout();
         page = Page.of(roster.forViewer(viewer).entries(), requested, layout.slots().size());
         String title = layout.title().replace("{page}", String.valueOf(page.index() + 1))
@@ -68,7 +70,8 @@ public final class StaffMenu implements InventoryHolder {
     private String format(String line, Member member) {
         return color(line.replace("{name}", member.name()).replace("{rank}", member.rank())
                 .replace("{server}", member.server()).replace("{status}", member.status().name())
-                .replace("{contact}", "").replace("{join}", ""));
+                .replace("{contact}", canMessage && member.status().acceptsMessages() && !viewer.equals(member.id())
+                        ? "&aLeft-click to message" : "").replace("{join}", ""));
     }
 
     private ItemStack button(Material type, String title) {

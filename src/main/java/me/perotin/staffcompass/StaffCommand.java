@@ -37,6 +37,14 @@ public final class StaffCommand implements TabExecutor {
             }
             return true;
         }
+        if (args.length >= 3 && args[0].equalsIgnoreCase("msg")) {
+            var target = roster.forViewer(player).named(args[1]);
+            String text = String.join(" ", Arrays.copyOfRange(args, 2, args.length)).strip();
+            if (target.isEmpty() || !roster.deliver(player, target.get(), text)) {
+                player.sendMessage("Cannot contact this staff member right now.");
+            }
+            return true;
+        }
         if (args.length == 0) {
             player.openInventory(new StaffMenu(player, roster, 0).getInventory());
         } else {
