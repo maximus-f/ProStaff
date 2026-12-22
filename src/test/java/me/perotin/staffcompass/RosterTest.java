@@ -11,7 +11,7 @@ import static org.mockito.Mockito.*;
 public class RosterTest {
     private final Player viewer = mock(Player.class);
     private final Player mod = mock(Player.class);
-    private final Roster roster = new Roster(new Settings("hub", List.of(), false, null), () -> List.of(mod));
+    private final Roster roster = new Roster(new Settings("hub", List.of(), false, null, Set.of()), () -> List.of(mod));
 
     public RosterTest() {
         when(mod.getUniqueId()).thenReturn(UUID.randomUUID());
@@ -31,8 +31,18 @@ public class RosterTest {
         verify(mod, times(1)).sendMessage(anyString());
     }
 
+    @Test public void remoteListingsRequirePublicVisibility() {
+        var other = mock(Player.class);
+        var publicRoster = new Roster(roster.settings(), () -> List.of(mod, other));
+        assertTrue(publicRoster.publicMembers().isEmpty());
+        when(other.canSee(mod)).thenReturn(true);
+        assertEquals(1, publicRoster.publicMembers().size());
+        publicRoster.status(mod.getUniqueId(), me.perotin.staffcompass.directory.Availability.HIDDEN);
+        assertTrue(publicRoster.publicMembers().isEmpty());
+    }
+
     @Test public void statusIsSessionScopedAndDutyFilteringIsImmediate() {
-        roster.settings(new Settings("hub", List.of(), true, null));
+        roster.settings(new Settings("hub", List.of(), true, null, Set.of()));
         assertTrue(roster.forViewer(viewer).entries().isEmpty());
         new StaffCommand(roster).onCommand(mod, null, "sl", new String[]{"status", "duty"});
         assertEquals(1, roster.forViewer(viewer).entries().size());
