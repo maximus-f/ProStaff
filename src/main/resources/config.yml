@@ -3,10 +3,13 @@ server: local
 # Leave empty for standalone. List other trusted proxy server names, excluding this server.
 network:
   peers: []
+  # Optional second path for snapshots. Requires the three STAFFCOMPASS_* environment variables.
+  mysql: false
 # When true, staff must run /staff status duty each session.
 duty-only: false
 
 # The lowest matching priority wins. Listing and rank permissions are independent.
+# With LuckPerms you can replace a rank's permission with e.g. group: moderator
 ranks:
   admin:
     label: '&cAdmin'

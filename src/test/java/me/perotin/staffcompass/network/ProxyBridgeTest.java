@@ -18,7 +18,7 @@ public class ProxyBridgeTest {
     private final Player viewer = mock(Player.class);
     private final Player mod = mock(Player.class);
     private final Plugin plugin = mock(Plugin.class);
-    private final Settings settings = new Settings("hub", List.of(), false, null, Set.of("survival"));
+    private final Settings settings = new Settings("hub", List.of(), false, null, Set.of("survival"), false);
     private final Roster roster = new Roster(settings, () -> List.of(mod));
     private final ProxyBridge bridge = new ProxyBridge(plugin, roster);
     private final UUID id = UUID.randomUUID();
