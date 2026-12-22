@@ -1,15 +1,17 @@
 package me.perotin.staffcompass;
 
-import org.bukkit.ChatColor;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.file.YamlConfiguration;
-import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
+
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerQuitEvent;
 
 import java.io.File;
 
-public final class StaffCompass extends JavaPlugin {
+public final class StaffCompass extends JavaPlugin implements Listener {
     private Roster roster;
     private Settings settings;
 
@@ -23,6 +25,12 @@ public final class StaffCompass extends JavaPlugin {
             return;
         }
         roster = new Roster(settings, getServer()::getOnlinePlayers);
+        getServer().getPluginManager().registerEvents(this, this);
+        getCommand("staff").setExecutor(new StaffCommand(roster));
+    }
+
+    @EventHandler public void onQuit(PlayerQuitEvent event) {
+        roster.forget(event.getPlayer().getUniqueId());
     }
 
     private Settings readSettings() throws Exception {
@@ -48,16 +56,6 @@ public final class StaffCompass extends JavaPlugin {
                         + " rank rules. Grant staffcompass.listed to staff. Use /staffcompass reload to refresh.");
             }
             return true;
-        }
-        if (!(sender instanceof Player player)) {
-            sender.sendMessage("Open the directory in game.");
-            return true;
-        }
-        if (!player.hasPermission("staffcompass.use")) return true;
-        var directory = roster.forViewer(player);
-        if (directory.entries().isEmpty()) player.sendMessage("No staff are available right now.");
-        for (var member : directory.entries()) {
-            player.sendMessage(ChatColor.translateAlternateColorCodes('&', member.rank()) + " " + member.name());
         }
         return true;
     }
