@@ -20,6 +20,14 @@ public class SettingsTest {
         assertEquals("group.helper", Settings.read(yaml).ranks().get(0).permission());
     }
 
+    @Test public void rejectsSelfAndReservedPeerNames() throws Exception {
+        for (String peer : new String[]{"hub", "ALL", "ONLINE"}) {
+            var yaml = new YamlConfiguration();
+            yaml.loadFromString("server: hub\nmenu: {slots: [9]}\nranks: {}\nnetwork:\n  peers: [" + peer + "]");
+            assertThrows(IllegalArgumentException.class, () -> Settings.read(yaml));
+        }
+    }
+
     @Test(expected = IllegalArgumentException.class)
     public void rejectsIncompleteRank() throws Exception {
         var yaml = new YamlConfiguration();

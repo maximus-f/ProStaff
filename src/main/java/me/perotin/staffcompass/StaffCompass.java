@@ -6,21 +6,20 @@ import me.perotin.staffcompass.network.ProxyBridge;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.file.YamlConfiguration;
-import org.bukkit.plugin.java.JavaPlugin;
-
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
 
 public final class StaffCompass extends JavaPlugin implements Listener {
     private Runnable unregister = () -> {};
     private Roster roster;
-    private Settings settings;
 
     @Override public void onEnable() {
         saveDefaultConfig();
+        Settings settings;
         try {
             settings = readSettings();
         } catch (Exception ex) {
@@ -65,6 +64,7 @@ public final class StaffCompass extends JavaPlugin implements Listener {
 
     @Override public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (command.getName().equals("staffcompass")) {
+            var settings = roster.settings();
             if (!sender.hasPermission("staffcompass.admin")) return true;
             if (label.equalsIgnoreCase("prostaffreload") || (args.length == 1 && args[0].equalsIgnoreCase("reload"))) {
                 try {
@@ -75,7 +75,6 @@ public final class StaffCompass extends JavaPlugin implements Listener {
                         return true;
                     }
                     roster.settings(next);
-                    settings = next;
                     sender.sendMessage("StaffCompass reloaded.");
                 } catch (Exception ex) {
                     sender.sendMessage("Keeping the previous settings. " + ex.getMessage());
