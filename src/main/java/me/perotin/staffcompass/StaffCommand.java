@@ -2,6 +2,7 @@ package me.perotin.staffcompass;
 
 import me.perotin.staffcompass.directory.Availability;
 import me.perotin.staffcompass.menu.StaffMenu;
+import me.perotin.staffcompass.network.ProxyBridge;
 import org.bukkit.command.*;
 import org.bukkit.entity.Player;
 
@@ -11,7 +12,10 @@ public final class StaffCommand implements TabExecutor {
     private static final String HELP = "/staff status <online|duty|away|busy|hidden>";
     private final Roster roster;
 
-    public StaffCommand(Roster roster) {
+    private final ProxyBridge bridge;
+
+    public StaffCommand(Roster roster, ProxyBridge bridge) {
+        this.bridge = bridge;
         this.roster = roster;
     }
 
@@ -40,7 +44,9 @@ public final class StaffCommand implements TabExecutor {
         if (args.length >= 3 && args[0].equalsIgnoreCase("msg")) {
             var target = roster.forViewer(player).named(args[1]);
             String text = String.join(" ", Arrays.copyOfRange(args, 2, args.length)).strip();
-            if (target.isEmpty() || !roster.deliver(player, target.get(), text)) {
+            boolean accepted = target.map(member -> member.server().equals(roster.settings().server())
+                    ? roster.deliver(player, member, text) : bridge.request(player, member, text)).orElse(false);
+            if (!accepted) {
                 player.sendMessage("Cannot contact this staff member right now.");
             }
             return true;

@@ -44,7 +44,7 @@ public class RosterTest {
     @Test public void statusIsSessionScopedAndDutyFilteringIsImmediate() {
         roster.settings(new Settings("hub", List.of(), true, null, Set.of()));
         assertTrue(roster.forViewer(viewer).entries().isEmpty());
-        new StaffCommand(roster).onCommand(mod, null, "sl", new String[]{"status", "duty"});
+        new StaffCommand(roster, null).onCommand(mod, null, "sl", new String[]{"status", "duty"});
         assertEquals(1, roster.forViewer(viewer).entries().size());
         roster.forget(mod.getUniqueId());
         assertTrue(roster.forViewer(viewer).entries().isEmpty());

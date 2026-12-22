@@ -1,6 +1,7 @@
 package me.perotin.staffcompass.menu;
 
 import me.perotin.staffcompass.Roster;
+import me.perotin.staffcompass.network.ProxyBridge;
 import net.md_5.bungee.api.chat.ClickEvent;
 import net.md_5.bungee.api.chat.TextComponent;
 import org.bukkit.entity.Player;
@@ -13,7 +14,10 @@ public final class MenuListener implements Listener {
     private final Plugin plugin;
     private final Roster roster;
 
-    public MenuListener(Plugin plugin, Roster roster) {
+    private final ProxyBridge bridge;
+
+    public MenuListener(Plugin plugin, Roster roster, ProxyBridge bridge) {
+        this.bridge = bridge;
         this.plugin = plugin;
         this.roster = roster;
     }
@@ -40,7 +44,11 @@ public final class MenuListener implements Listener {
                 return;
             }
             menu.target(slot).flatMap(id -> roster.forViewer(viewer).find(id)).ifPresent(target -> {
-                if (click != ClickType.LEFT || !viewer.hasPermission("staffcompass.message")
+                if (click == ClickType.RIGHT) {
+                    bridge.join(viewer, target);
+                    return;
+                }
+                if (!viewer.hasPermission("staffcompass.message")
                         || !target.status().acceptsMessages() || target.id().equals(viewer.getUniqueId())) return;
                 viewer.closeInventory();
                 var prompt = new TextComponent("Click to write to " + target.name());

@@ -28,9 +28,10 @@ public final class StaffCompass extends JavaPlugin implements Listener {
         }
         roster = new Roster(settings, getServer()::getOnlinePlayers);
         getServer().getPluginManager().registerEvents(this, this);
-        getServer().getPluginManager().registerEvents(new MenuListener(this, roster), this);
-        if (!settings.peers().isEmpty()) new ProxyBridge(this, roster).start();
-        getCommand("staff").setExecutor(new StaffCommand(roster));
+        var bridge = new ProxyBridge(this, roster);
+        if (!settings.peers().isEmpty()) bridge.start();
+        getServer().getPluginManager().registerEvents(new MenuListener(this, roster, bridge), this);
+        getCommand("staff").setExecutor(new StaffCommand(roster, bridge));
     }
 
     @EventHandler public void onQuit(PlayerQuitEvent event) {
