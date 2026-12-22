@@ -11,7 +11,7 @@ import static org.mockito.Mockito.*;
 public class RosterTest {
     private final Player viewer = mock(Player.class);
     private final Player mod = mock(Player.class);
-    private final Roster roster = new Roster(new Settings("hub", List.of(), false, null, Set.of()), () -> List.of(mod));
+    private final Roster roster = new Roster(new Settings("hub", List.of(), false, null, Set.of(), false), () -> List.of(mod));
 
     public RosterTest() {
         when(mod.getUniqueId()).thenReturn(UUID.randomUUID());
@@ -42,7 +42,7 @@ public class RosterTest {
     }
 
     @Test public void statusIsSessionScopedAndDutyFilteringIsImmediate() {
-        roster.settings(new Settings("hub", List.of(), true, null, Set.of()));
+        roster.settings(new Settings("hub", List.of(), true, null, Set.of(), false));
         assertTrue(roster.forViewer(viewer).entries().isEmpty());
         new StaffCommand(roster, null).onCommand(mod, null, "sl", new String[]{"status", "duty"});
         assertEquals(1, roster.forViewer(viewer).entries().size());

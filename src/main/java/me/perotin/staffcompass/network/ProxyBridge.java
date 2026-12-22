@@ -9,11 +9,16 @@ import org.bukkit.plugin.messaging.PluginMessageListener;
 import java.io.ByteArrayOutputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
+import java.sql.SQLException;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 public final class ProxyBridge implements PluginMessageListener {
     private static final String CHANNEL = "BungeeCord";
     private final Plugin plugin;
     private final Roster roster;
+    private final AtomicBoolean busy = new AtomicBoolean();
+    private MySqlPresence storage;
+    private boolean failed;
 
     public ProxyBridge(Plugin plugin, Roster roster) {
         this.plugin = plugin;
@@ -21,6 +26,7 @@ public final class ProxyBridge implements PluginMessageListener {
     }
 
     public void start() {
+        if (roster.settings().mysql()) storage = new MySqlPresence(System.getenv());
         var server = plugin.getServer();
         server.getMessenger().registerOutgoingPluginChannel(plugin, CHANNEL);
         server.getMessenger().registerIncomingPluginChannel(plugin, CHANNEL, this);
@@ -29,14 +35,39 @@ public final class ProxyBridge implements PluginMessageListener {
 
     private void publish() {
         var carrier = plugin.getServer().getOnlinePlayers().stream().findFirst();
-        if (carrier.isEmpty()) return;
+        if (carrier.isEmpty() && storage == null) return;
         var snapshot = new Snapshot(roster.settings().server(), System.currentTimeMillis(), roster.publicMembers());
+        if (storage != null) exchange(snapshot);
+        if (carrier.isEmpty()) return;
         try {
             var packet = Wire.forward("ONLINE", Wire.encode(snapshot));
             carrier.get().sendPluginMessage(plugin, CHANNEL, packet);
         } catch (IOException ex) {
             plugin.getLogger().warning("Could not publish directory: " + ex.getMessage());
         }
+    }
+
+    private void exchange(Snapshot snapshot) {
+        if (!busy.compareAndSet(false, true)) return;
+        var peers = roster.settings().peers();
+        var scheduler = plugin.getServer().getScheduler();
+        scheduler.runTaskAsynchronously(plugin, () -> {
+            try {
+                var received = storage.exchange(snapshot, peers);
+                if (plugin.isEnabled()) scheduler.runTask(plugin, () -> {
+                    long now = System.currentTimeMillis();
+                    received.forEach(s -> roster.presence().receive(s, now));
+                });
+                if (failed) plugin.getLogger().info("MySQL presence synchronization resumed.");
+                failed = false;
+            } catch (SQLException | IOException ex) {
+                if (!failed) plugin.getLogger().warning("MySQL presence unavailable. Retrying in the background. "
+                        + "Check connection, driver and table permissions (" + ex.getClass().getSimpleName() + ").");
+                failed = true;
+            } finally {
+                busy.set(false);
+            }
+        });
     }
 
     public boolean request(Player sender, Member target, String text) {

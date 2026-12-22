@@ -8,7 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
-public record Settings(String server, List<Rank> ranks, boolean dutyOnly, Layout layout, Set<String> peers) {
+public record Settings(String server, List<Rank> ranks, boolean dutyOnly, Layout layout, Set<String> peers, boolean mysql) {
     public static Settings read(ConfigurationSection config) {
         String server = config.getString("server", "local");
         if (!validServer(server)) {
@@ -18,6 +18,8 @@ public record Settings(String server, List<Rank> ranks, boolean dutyOnly, Layout
         if (peers.stream().anyMatch(peer -> peer.equalsIgnoreCase(server) || !validServer(peer))) {
             throw new IllegalArgumentException("List only other proxy servers in network.peers");
         }
+        boolean mysql = config.getBoolean("network.mysql", false);
+        if (mysql && peers.isEmpty()) throw new IllegalArgumentException("MySQL synchronization requires network.peers");
         var ranks = new ArrayList<Rank>();
         ConfigurationSection rules = config.getConfigurationSection("ranks");
         if (rules == null) throw new IllegalArgumentException("Missing ranks section");
@@ -40,7 +42,7 @@ public record Settings(String server, List<Rank> ranks, boolean dutyOnly, Layout
             ranks.add(new Rank(permission, rank.getString("label"), rank.getInt("priority")));
         }
         return new Settings(server, List.copyOf(ranks), config.getBoolean("duty-only", false),
-                Layout.read(config), peers);
+                Layout.read(config), peers, mysql);
     }
 
     private static boolean validServer(String name) {

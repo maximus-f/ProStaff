@@ -31,7 +31,13 @@ public final class StaffCompass extends JavaPlugin implements Listener {
         roster = new Roster(settings, getServer()::getOnlinePlayers);
         getServer().getPluginManager().registerEvents(this, this);
         var bridge = new ProxyBridge(this, roster);
-        if (!settings.peers().isEmpty()) bridge.start();
+        try {
+            if (!settings.peers().isEmpty()) bridge.start();
+        } catch (IllegalArgumentException ex) {
+            getLogger().severe("Invalid network configuration: " + ex.getMessage());
+            getServer().getPluginManager().disablePlugin(this);
+            return;
+        }
         getServer().getPluginManager().registerEvents(new MenuListener(this, roster, bridge), this);
         getCommand("staff").setExecutor(new StaffCommand(roster, bridge));
         if (getServer().getPluginManager().isPluginEnabled("PlaceholderAPI")) {
@@ -63,7 +69,8 @@ public final class StaffCompass extends JavaPlugin implements Listener {
             if (label.equalsIgnoreCase("prostaffreload") || (args.length == 1 && args[0].equalsIgnoreCase("reload"))) {
                 try {
                     var next = readSettings();
-                    if (!settings.server().equals(next.server()) || !settings.peers().equals(next.peers())) {
+                    if (!settings.server().equals(next.server()) || !settings.peers().equals(next.peers())
+                            || settings.mysql() != next.mysql()) {
                         sender.sendMessage("Network changes need a restart. Keeping the previous settings.");
                         return true;
                     }
