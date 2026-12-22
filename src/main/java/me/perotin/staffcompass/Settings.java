@@ -6,12 +6,17 @@ import org.bukkit.configuration.ConfigurationSection;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
-public record Settings(String server, List<Rank> ranks, boolean dutyOnly, Layout layout) {
+public record Settings(String server, List<Rank> ranks, boolean dutyOnly, Layout layout, Set<String> peers) {
     public static Settings read(ConfigurationSection config) {
         String server = config.getString("server", "local");
-        if (!server.matches("[a-zA-Z0-9_.-]{1,48}")) {
+        if (!validServer(server)) {
             throw new IllegalArgumentException("Use a proxy server name of 1–48 letters, digits, dots, dashes or underscores");
+        }
+        var peers = Set.copyOf(config.getStringList("network.peers"));
+        if (peers.stream().anyMatch(peer -> peer.equalsIgnoreCase(server) || !validServer(peer))) {
+            throw new IllegalArgumentException("List only other proxy servers in network.peers");
         }
         var ranks = new ArrayList<Rank>();
         ConfigurationSection rules = config.getConfigurationSection("ranks");
@@ -25,6 +30,12 @@ public record Settings(String server, List<Rank> ranks, boolean dutyOnly, Layout
             }
             ranks.add(new Rank(rank.getString("permission"), rank.getString("label"), rank.getInt("priority")));
         }
-        return new Settings(server, List.copyOf(ranks), config.getBoolean("duty-only", false), Layout.read(config));
+        return new Settings(server, List.copyOf(ranks), config.getBoolean("duty-only", false),
+                Layout.read(config), peers);
+    }
+
+    private static boolean validServer(String name) {
+        return name.matches("[a-zA-Z0-9_.-]{1,48}")
+                && !name.equalsIgnoreCase("ALL") && !name.equalsIgnoreCase("ONLINE");
     }
 }

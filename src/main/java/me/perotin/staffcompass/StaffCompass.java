@@ -1,6 +1,7 @@
 package me.perotin.staffcompass;
 
 import me.perotin.staffcompass.menu.MenuListener;
+import me.perotin.staffcompass.network.ProxyBridge;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -27,8 +28,10 @@ public final class StaffCompass extends JavaPlugin implements Listener {
         }
         roster = new Roster(settings, getServer()::getOnlinePlayers);
         getServer().getPluginManager().registerEvents(this, this);
-        getServer().getPluginManager().registerEvents(new MenuListener(this, roster), this);
-        getCommand("staff").setExecutor(new StaffCommand(roster));
+        var bridge = new ProxyBridge(this, roster);
+        if (!settings.peers().isEmpty()) bridge.start();
+        getServer().getPluginManager().registerEvents(new MenuListener(this, roster, bridge), this);
+        getCommand("staff").setExecutor(new StaffCommand(roster, bridge));
     }
 
     @EventHandler public void onQuit(PlayerQuitEvent event) {
@@ -47,6 +50,10 @@ public final class StaffCompass extends JavaPlugin implements Listener {
             if (label.equalsIgnoreCase("prostaffreload") || (args.length == 1 && args[0].equalsIgnoreCase("reload"))) {
                 try {
                     var next = readSettings();
+                    if (!settings.server().equals(next.server()) || !settings.peers().equals(next.peers())) {
+                        sender.sendMessage("Network changes need a restart. Keeping the previous settings.");
+                        return true;
+                    }
                     roster.settings(next);
                     settings = next;
                     sender.sendMessage("StaffCompass reloaded.");

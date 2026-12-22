@@ -30,3 +30,6 @@ permissions:
   staffcompass.message:
     description: Send messages to available staff
     default: true
+  staffcompass.join:
+    description: Allow right-clicking a staff head to join the remote server
+    default: op

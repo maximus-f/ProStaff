@@ -1,5 +1,8 @@
 # Standalone defaults. Give staff the staffcompass.listed permission.
 server: local
+# Leave empty for standalone. List other trusted proxy server names, excluding this server.
+network:
+  peers: []
 # When true, staff must run /staff status duty each session.
 duty-only: false
 

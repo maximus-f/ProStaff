@@ -1,6 +1,7 @@
 package me.perotin.staffcompass;
 
 import me.perotin.staffcompass.directory.*;
+import me.perotin.staffcompass.network.Presence;
 import org.bukkit.entity.Player;
 import org.bukkit.metadata.MetadataValue;
 
@@ -12,10 +13,28 @@ public final class Roster {
     private final Supplier<? extends Collection<? extends Player>> players;
     private final Map<UUID, Availability> status = new HashMap<>();
     private Settings settings;
+    private final Presence presence;
 
     public Roster(Settings settings, Supplier<? extends Collection<? extends Player>> players) {
         this.settings = settings;
         this.players = players;
+        presence = new Presence(settings.peers());
+    }
+
+    public Presence presence() {
+        return presence;
+    }
+
+    /** Do not publish a staff member if any local viewer cannot see them. */
+    public List<Member> publicMembers() {
+        var online = players.get();
+        var result = new ArrayList<Member>();
+        for (Player player : online) {
+            describe(player).filter(Member::visible)
+                    .filter(member -> online.stream().allMatch(other -> other == player || other.canSee(player)))
+                    .ifPresent(result::add);
+        }
+        return result;
     }
 
     public Settings settings() {
@@ -41,7 +60,7 @@ public final class Roster {
             connected.add(player.getUniqueId());
             if (viewer.canSee(player)) describe(player).ifPresent(members::add);
         }
-        return new Directory(members, List.of(), connected);
+        return new Directory(members, presence.members(System.currentTimeMillis()), connected);
     }
 
     public boolean deliver(Player sender, Member target, String text) {
